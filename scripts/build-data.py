@@ -23,6 +23,14 @@ rev={t:gi for gi,(g,ts) in enumerate(G.items()) for t in ts}
 POS={'noun':'n','verb':'v','adj':'a','adv':'r','prep':'p','pron':'pr','conj':'c','det':'d','article':'d','intj':'i','num':'nu'}
 def clean(ko): return [k for k in ko if not (k.startswith('-') or k.endswith('-')) and len(k)<=14][:3]
 kos={w:clean(d[w][0]) for w in words}
+# 직접 작성한 품사별 뜻(scripts/glosses/*.tsv)이 있으면 사전 자료보다 우선
+import glob
+for f in sorted(glob.glob(os.path.join(HERE,'glosses','*.tsv'))):
+    for line in open(f,encoding='utf-8'):
+        line=line.rstrip('\n')
+        if not line.strip(): continue
+        w,g=line.split('\t',1)
+        if w in kos: kos[w]=g.split('|')
 def stems(w):
     c=[]
     if w.endswith('ies'): c.append(w[:-3]+'y')

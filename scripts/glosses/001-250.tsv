@@ -1,0 +1,236 @@
+the	ar:그 (정해진 것을 가리키는 관사)
+of	p:~의, ~에 속한|p:~중에서, ~로 된
+and	c:그리고, ~와/과
+to	p:~로, ~에게, ~까지|x:~하기 위해, ~하는 것 (to + 동사)
+a	ar:하나의, 어떤 (셀 수 있는 단수 앞)
+in	p:~안에, ~에서|p:~(시간) 동안, ~후에
+for	p:~를 위해, ~동안|c:왜냐하면
+is	v:~이다, ~있다 (be의 3인칭 단수 현재)
+on	p:~위에, ~에 접촉해서|p:~에 대해, ~날에
+that	dm:저것, 그것|c:~라는 것|pr:~하는 (관계대명사)
+by	p:~옆에, ~까지|p:~에 의해, ~로써
+this	dm:이것, 이|r:이렇게
+with	p:~와 함께|p:~을 가지고, ~로
+i	pr:나, 내가
+you	pr:너, 당신, 너희
+it	pr:그것, 그게
+not	r:~않다, ~아니다
+or	c:또는, 아니면
+be	v:~이다, ~되다, 있다
+are	v:~이다, ~있다 (be의 복수형 현재)
+from	p:~에서(부터), ~출신의
+at	p:~에서(장소), ~시에(시각)
+as	c:~할 때, ~처럼, ~이므로|p:~로서|r:같은 정도로
+your	ps:너의, 당신의
+all	d:모든, 전부의|pr:모두, 전부
+have	v:가지다, 있다, 먹다|x:~했다 (완료)
+new	a:새로운, 처음의
+more	d:더 많은|r:더, 좀 더
+an	ar:하나의, 어떤 (모음 소리 앞)
+was	v:~였다, ~있었다 (be의 과거)
+we	pr:우리, 우리가
+will	x:~할 것이다|n:의지, 유언장
+home	n:집, 고향|r:집으로
+can	x:~할 수 있다|n:캔, 깡통
+us	pr:우리를, 우리에게
+about	p:~에 대해, ~쯤|r:약, 대략
+if	c:만약 ~라면, ~인지
+page	n:쪽, 페이지
+my	ps:나의, 내
+has	v:가지고 있다 (have의 3인칭 단수)
+search	v:찾다, 검색하다|n:검색, 수색
+free	a:무료의, 자유로운|v:풀어 주다
+but	c:그러나, 하지만|p:~외에
+our	ps:우리의
+one	nu:하나, 1|pr:한 사람, 어떤 사람
+other	a:다른, 그 밖의|pr:다른 것
+do	v:하다|x:(부정·의문문에 쓰는 조동사)
+no	d:~없는, 하나도 ~않는|i:아니요
+information	n:정보, 안내
+time	n:시간, 때, 횟수
+they	pr:그들, 그것들
+site	n:장소, 사이트
+he	pr:그, 그 남자
+up	r:위로, 위에|p:~위로
+may	x:~일지도 모른다, ~해도 좋다
+what	pr:무엇|d:어떤, 무슨
+which	pr:어느 것|d:어느, 어떤
+their	ps:그들의
+news	n:뉴스, 소식
+out	r:밖으로, 밖에|a:나간
+use	v:사용하다|n:사용, 용도
+any	d:어떤, 아무(~라도), 조금이라도
+there	r:거기에, 그곳에|pr:~가 있다 (there is)
+see	v:보다, 이해하다, 만나다
+only	r:오직, 단지|a:유일한
+so	r:그렇게, 너무|c:그래서
+his	ps:그의|pr:그의 것
+when	r:언제|c:~할 때
+contact	n:연락, 접촉|v:연락하다
+here	r:여기에, 여기로
+business	n:사업, 회사, 일
+who	pr:누구, ~하는 사람
+web	n:거미줄, 웹, 망
+also	r:또한, ~도
+now	r:지금, 이제
+help	v:돕다|n:도움
+get	v:얻다, 받다, ~이 되다
+pm	ab:오후 (post meridiem)
+view	n:경치, 견해|v:보다, 여기다
+online	a:온라인의, 인터넷상의
+first	nu:첫 번째의|r:처음으로
+am	v:~이다, ~있다 (I am)|ab:오전
+been	v:~였다, ~있었다 (be의 과거분사)
+would	x:~할 것이다 (과거), ~하겠다, ~하곤 했다
+how	r:어떻게, 얼마나
+were	v:~였다 (be의 복수 과거)
+me	pr:나를, 나에게
+services	n:서비스, 봉사 (service의 복수)
+some	d:몇몇의, 약간의, 어떤
+these	dm:이것들, 이 ~들
+click	v:클릭하다|n:딸깍 소리
+its	ps:그것의
+like	v:좋아하다|p:~처럼, ~같은
+service	n:서비스, 봉사, 근무
+than	c:~보다
+find	v:찾다, 발견하다
+price	n:가격, 값|v:값을 매기다
+date	n:날짜, 데이트|v:데이트하다
+back	r:뒤로, 되돌아|n:등, 뒤쪽
+top	n:꼭대기, 윗부분|a:맨 위의
+people	n:사람들, 국민
+had	v:가졌다 (have의 과거)
+list	n:목록|v:목록을 만들다
+name	n:이름|v:이름을 짓다
+just	r:방금, 단지, 딱|a:공정한
+over	p:~위에, ~너머로, ~동안|r:끝나서
+state	n:상태, 주(州), 국가|v:말하다
+year	n:해, 년, 학년
+day	n:날, 하루, 낮
+into	p:~안으로, ~로 (변화)
+email	n:이메일|v:이메일을 보내다
+two	nu:둘, 2
+health	n:건강
+world	n:세계, 세상
+next	a:다음의|r:다음에
+used	a:중고의, 익숙한 (used to)|v:사용했다
+go	v:가다, 진행되다
+work	n:일, 직장|v:일하다, 작동하다
+last	a:마지막의, 지난|v:지속되다
+most	d:대부분의|r:가장
+products	n:제품들, 상품들
+music	n:음악
+buy	v:사다, 구입하다
+data	n:자료, 데이터
+make	v:만들다, ~하게 하다
+them	pr:그들을, 그것들을
+should	x:~해야 한다, ~하는 게 좋다
+product	n:제품, 상품, 곱셈 결과
+system	n:체계, 시스템, 제도
+post	v:게시하다, 우편으로 부치다|n:게시물, 기둥, 우편
+her	ps:그녀의|pr:그녀를, 그녀에게
+city	n:도시
+add	v:더하다, 추가하다
+policy	n:정책, 방침
+number	n:숫자, 번호, 수
+such	d:그런, 그러한|r:매우
+please	i:제발, 부디|v:기쁘게 하다
+available	a:이용 가능한, 시간이 있는
+copyright	n:저작권
+support	v:지지하다, 지원하다|n:지지, 지원
+message	n:메시지, 전갈
+after	p:~후에, ~다음에|c:~한 후에
+best	a:가장 좋은|r:가장 잘
+software	n:소프트웨어
+then	r:그때, 그러면, 그 다음에
+jan	ab:1월 (January)
+good	a:좋은, 잘하는|n:이익, 선
+video	n:비디오, 동영상
+well	r:잘|a:건강한|i:글쎄, 음
+where	r:어디에, 어디서|c:~하는 곳
+info	n:정보 (information의 줄임말)
+rights	n:권리들 (right의 복수)
+public	a:공공의, 공개된|n:대중
+books	n:책들|v:예약하다 (book의 변화형)
+high	a:높은|r:높이
+school	n:학교
+through	p:~을 통해, ~을 지나|r:끝까지
+each	d:각각의|pr:각자
+links	n:링크들, 연결 (link의 복수)
+she	pr:그녀, 그 여자
+review	n:검토, 후기|v:검토하다, 복습하다
+years	n:해들, 년들 (year의 복수)
+order	n:순서, 주문, 명령|v:주문하다, 명령하다
+very	r:매우, 아주
+privacy	n:사생활, 개인정보
+book	n:책|v:예약하다
+items	n:항목들, 물품들
+company	n:회사, 함께 있음, 일행
+read	v:읽다
+group	n:그룹, 집단|v:묶다
+need	v:필요하다|n:필요
+many	d:많은|pr:많은 사람·것
+user	n:사용자
+said	v:말했다 (say의 과거·과거분사)
+de	ab:de (프랑스어·스페인어 등의 전치사, ~의)
+does	v:하다 (do의 3인칭 단수)|x:(조동사 do의 3인칭 단수)
+set	v:놓다, 설정하다|n:세트, 집합
+under	p:~아래에, ~미만의, ~하에
+general	a:일반적인, 전반적인|n:장군
+research	n:연구, 조사|v:연구하다
+university	n:대학교
+january	n:1월
+mail	n:우편, 메일|v:우편으로 보내다
+full	a:가득한, 꽉 찬, 배부른
+map	n:지도|v:지도를 그리다
+reviews	n:후기들, 평가들|v:검토하다 (review의 변화형)
+program	n:프로그램, 계획|v:프로그래밍하다
+life	n:삶, 생명, 인생
+know	v:알다, 알고 있다
+games	n:게임들, 경기들
+way	n:길, 방법, 방식
+days	n:날들, 며칠
+management	n:경영, 관리
+part	n:부분, 역할|v:나누다, 헤어지다
+could	x:~할 수 있었다, ~해도 될까요
+great	a:대단한, 훌륭한, 큰
+united	a:연합한, 통합된
+hotel	n:호텔
+real	a:진짜의, 현실의
+item	n:항목, 물품
+international	a:국제적인
+center	n:중심, 센터|v:중앙에 두다
+must	x:~해야 한다, ~임에 틀림없다
+store	n:가게, 저장소|v:저장하다
+travel	v:여행하다|n:여행
+comments	n:댓글들, 의견들
+made	v:만들었다 (make의 과거·과거분사)
+development	n:발전, 개발
+report	n:보고서|v:보고하다
+off	r:떨어져, 꺼진|p:~에서 떨어져
+member	n:회원, 일원
+details	n:세부 사항들
+line	n:줄, 선, 노선
+terms	n:조건들, 용어들
+before	p:~전에|c:~하기 전에|r:이전에
+hotels	n:호텔들
+did	v:했다 (do의 과거)|x:(do의 과거 조동사)
+send	v:보내다
+right	a:옳은, 오른쪽의|n:권리, 오른쪽
+type	n:종류, 유형|v:타자 치다, 입력하다
+because	c:왜냐하면, ~이기 때문에
+local	a:지역의, 현지의
+those	dm:저것들, 저 ~들
+using	v:사용하는, 사용하면서 (use의 -ing형)
+results	n:결과들
+office	n:사무실, 직책
+education	n:교육
+national	a:국가의, 전국적인
+car	n:자동차
+design	n:디자인, 설계|v:디자인하다
+take	v:가져가다, 잡다, (시간이) 걸리다
+posted	v:게시했다, 부쳤다 (post의 과거)
+internet	n:인터넷
+address	n:주소, 연설|v:주소를 쓰다, 다루다
+community	n:지역 사회, 공동체
+within	p:~이내에, ~안에

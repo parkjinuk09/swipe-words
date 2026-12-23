@@ -166,27 +166,34 @@ function flip() {
   if (flipped) showDef(words[cur.i]);
 }
 
+const GLOSS = /^([a-z]+):(.+)$/;
+function koBlock(ko) { // 직접 작성한 품사별 뜻("n:집, 고향")은 줄 단위로, 그 외(사전 자료)는 한 줄로
+  if (ko.some(k => GLOSS.test(k))) {
+    return '<div class="gl">' + ko.map(k => { const m = k.match(GLOSS); return m ? `<div><span class="p">${esc(POS[m[1]] || '')}</span>${esc(m[2])}</div>` : `<div>${esc(k)}</div>`; }).join('') + '</div>';
+  }
+  return ko.length ? `<div class="ko">${esc(ko.join(', '))}</div>` : '<div class="ko none">한글 뜻 데이터가 아직 없어요. 예문과 네이버 사전을 참고하세요.</div>';
+}
 async function showDef(w) {
-  const i = cur.i, ko = meta[i].ko;
+  const i = cur.i;
   const link = `<a href="https://en.dict.naver.com/#/search?query=${encodeURIComponent(w)}" target="_blank" rel="noopener">네이버 사전에서 더 보기 ↗</a>`;
-  const head = `<h3>${esc(w)}</h3>`;
-  const koHtml = ko.length ? `<div class="ko">${esc(ko.join(', '))}</div>` : '';
-  el.back.innerHTML = head + koHtml + `<hr><div class="load">설명과 예문 불러오는 중…</div>`;
-  const d = await prefetch(w);
-  if (!cur || cur.i !== i) return;
-  const ms = d ? d.meanings.filter(m => m.pos !== 'contraction').slice(0, 2) : [];
-  const expl = ms.map((m, k) => `<span class="p">${esc(POSKO[m.pos] || m.pos)}</span><p class="tr" data-k="${k}">번역 중…</p>`).join('');
-  el.back.innerHTML = head + (d && d.ph ? `<div class="ph">${esc(d.ph)}</div>` : '') + koHtml + '<hr>' + expl + '<div class="exs"><div class="load">예문 불러오는 중…</div></div>' + link;
+  el.back.innerHTML = `<h3>${esc(w)}</h3><div class="ph"></div>` + koBlock(meta[i].ko) + '<hr><div class="exs"><div class="load">예문 불러오는 중…</div></div>' + link;
   el.back._ex = [];
-  const put = (sel, t, fallback) => { if (!cur || cur.i !== i) return; const n = el.back.querySelector(sel); if (n) { if (t) n.textContent = t; else if (fallback) { n.textContent = fallback; n.classList.add('en-fb'); } else n.remove(); } };
-  ms.forEach(async (m, k) => put(`.tr[data-k="${k}"]`, await translate(m.def), m.def));
+  prefetch(w).then(d => { // 발음 기호는 도착하는 대로 채움
+    if (!cur || cur.i !== i || !d || !d.ph) return;
+    const n = el.back.querySelector('.ph'); if (n) n.textContent = d.ph;
+  });
   const ex = await getExamples(w);
   if (!cur || cur.i !== i) return;
   el.back._ex = ex;
   const box = el.back.querySelector('.exs');
-  if (box) box.innerHTML = ex.map((e, n) => `<button class="exb" data-n="${n}"><span class="en">🔊 ${esc(e.en)}</span><span class="kr" data-n="${n}">${esc(e.ko || '')}</span></button>`).join('');
-  if (!ex.length && !ms.length && box) box.innerHTML = '<p class="tr">설명을 찾지 못했어요. 아래 링크를 확인하세요.</p>';
-  ex.forEach(async (e, n) => { if (!e.ko) put(`.kr[data-n="${n}"]`, await translate(e.en)); });
+  if (!box) return;
+  box.innerHTML = ex.length ? ex.map((e, n) => `<button class="exb" data-n="${n}"><span class="en">🔊 ${esc(e.en)}</span><span class="kr" data-n="${n}">${esc(e.ko || '')}</span></button>`).join('') : '<div class="load">예문을 찾지 못했어요.</div>';
+  ex.forEach(async (e, n) => { // 한글 번역이 없는 예문만 기계번역으로 보완
+    if (e.ko) return;
+    const t = await translate(e.en);
+    const node = cur && cur.i === i && el.back.querySelector(`.kr[data-n="${n}"]`);
+    if (node && t) node.textContent = t;
+  });
 }
 
 function speak(text) {

@@ -2,7 +2,7 @@
 export const GAPS = [5, 12, 30];        // 모르는 단어: 모른다고 한 횟수별 재등장 간격(카드 수)
 export const KGAPS = [30, 120, 400];     // 맞힌 단어: 1·2·3단계 후 재확인 간격, 4번째 맞히면 완전 암기
 export const DET = { the: 'ar', a: 'ar', an: 'ar', my: 'ps', your: 'ps', his: 'ps', her: 'ps', its: 'ps', our: 'ps', their: 'ps', whose: 'ps', this: 'dm', that: 'dm', these: 'dm', those: 'dm' };
-export const POS = { n: '명사', v: '동사', a: '형용사', r: '부사', p: '전치사', pr: '대명사', c: '접속사', ar: '관사', ps: '소유격', dm: '지시어', d: '수량·한정어', i: '감탄사', nu: '수사' };
+export const POS = { n: '명사', v: '동사', a: '형용사', r: '부사', p: '전치사', pr: '대명사', c: '접속사', ar: '관사', ps: '소유격', dm: '지시어', d: '수량·한정어', x: '조동사', ab: '기타', i: '감탄사', nu: '수사' };
 export const LEVELS = [
   { id: 1, name: '입문', desc: '1–1000', max: 1000 },
   { id: 2, name: '초급', desc: '1001–3000', max: 3000 },

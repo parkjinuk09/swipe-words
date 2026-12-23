@@ -110,3 +110,6 @@ footer{display:flex;justify-content:center;align-items:center;gap:16px;padding:1
 .back .tr{-webkit-line-clamp:3}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#3a1f28;color:#fecdd3;padding:10px 16px;border-radius:12px;font-size:13px;z-index:50;max-width:90vw;text-align:center}
 .back .tr{margin-top:2px}
+.back .gl{margin:6px 0 2px;font-size:16px;line-height:1.5;color:#fff}
+.back .gl .p{margin:0 8px 0 0;font-size:11px;min-width:34px}
+.back .gl>div{margin:3px 0}

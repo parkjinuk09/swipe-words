@@ -1,6 +1,6 @@
 // 사전(영영 뜻), 한글 번역, 예문 조회
 const defCache = new Map();
-export function prefetch(w) { if (!defCache.has(w)) defCache.set(w, fetchDef(w).then(d => { if (d) d.meanings.slice(0, 2).forEach(m => translate(m.def)); else defCache.delete(w); return d; })); return defCache.get(w); }
+export function prefetch(w) { if (!defCache.has(w)) defCache.set(w, fetchDef(w).then(d => { if (!d) defCache.delete(w); return d; })); return defCache.get(w); }
 export async function fetchDef(w) {
   try {
     const r = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w));

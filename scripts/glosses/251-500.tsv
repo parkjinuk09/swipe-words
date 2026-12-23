@@ -1,0 +1,237 @@
+states	n:주(州)들, 국가들|n:상태들
+area	n:지역, 구역, 면적
+want	v:원하다, 바라다
+phone	n:전화, 전화기|v:전화하다
+dvd	n:DVD
+shipping	n:배송, 운송
+reserved	a:예약된, 내성적인
+subject	n:주제, 과목, 주어
+between	p:~사이에
+forum	n:포럼, 토론장
+family	n:가족
+long	a:긴, 오랜|r:오래
+based	a:~에 기반을 둔
+code	n:코드, 암호, 규정
+show	v:보여 주다|n:쇼, 공연
+even	r:~조차, 심지어|a:평평한, 짝수의
+black	a:검은|n:검은색
+check	v:확인하다|n:확인, 수표
+special	a:특별한
+prices	n:가격들
+website	n:웹사이트
+index	n:색인, 지수
+being	n:존재, 생물|v:~인 (be의 -ing형)
+women	n:여자들
+much	d:많은 (셀 수 없는)|r:매우, 많이
+sign	n:표지판, 징후|v:서명하다
+file	n:파일, 서류|v:철하다, 제출하다
+link	n:링크, 연결|v:연결하다
+open	a:열린, 공개된|v:열다
+today	r:오늘|n:오늘
+technology	n:기술
+south	n:남쪽|a:남쪽의
+case	n:경우, 사건, 상자
+project	n:프로젝트, 계획|v:투영하다
+same	a:같은|pr:같은 것
+pages	n:쪽들, 페이지들
+version	n:버전, 판
+section	n:부분, 구역, 절
+own	a:자기 자신의|v:소유하다
+found	v:찾았다 (find의 과거)|v:설립하다
+sports	n:스포츠, 운동 경기
+house	n:집, 주택|v:수용하다
+related	a:관련된, 친척의
+security	n:보안, 안전
+both	d:둘 다의|pr:둘 다
+county	n:군(郡), 자치주
+american	a:미국의|n:미국인
+photo	n:사진
+game	n:게임, 경기
+members	n:회원들, 구성원들
+power	n:힘, 권력, 전력
+while	c:~하는 동안, 반면에|n:잠시
+care	n:돌봄, 주의|v:신경 쓰다, 돌보다
+network	n:네트워크, 연결망
+down	r:아래로|p:~아래로
+computer	n:컴퓨터
+systems	n:체계들, 시스템들
+three	nu:셋, 3
+total	n:합계|a:전체의
+place	n:장소, 곳|v:놓다
+end	n:끝|v:끝나다, 끝내다
+following	a:다음의|n:다음 것, 팔로워
+download	v:내려받다|n:다운로드
+him	pr:그를, 그에게
+without	p:~없이
+per	p:~당, ~마다
+access	n:접근, 이용 권한|v:접속하다
+think	v:생각하다, 믿다
+north	n:북쪽|a:북쪽의
+resources	n:자원들, 자료들
+current	a:현재의|n:흐름, 전류
+posts	n:게시물들|v:게시하다 (post의 변화형)
+big	a:큰, 중요한
+media	n:매체, 미디어
+law	n:법, 법칙
+control	n:통제, 조절|v:통제하다
+water	n:물|v:물을 주다
+history	n:역사
+pictures	n:그림들, 사진들
+size	n:크기, 치수
+art	n:예술, 미술
+personal	a:개인의, 개인적인
+since	p:~이래로|c:~이므로, ~한 이래로
+including	p:~을 포함하여
+guide	n:안내서, 안내인|v:안내하다
+shop	n:가게|v:쇼핑하다
+directory	n:안내 책자, 디렉터리, 폴더
+board	n:판, 위원회|v:탑승하다
+location	n:위치, 장소
+change	v:바꾸다, 변하다|n:변화, 거스름돈
+white	a:흰|n:흰색
+text	n:글, 문자|v:문자를 보내다
+small	a:작은
+rating	n:평점, 등급
+rate	n:비율, 요금, 속도|v:평가하다
+government	n:정부
+children	n:아이들
+during	p:~동안
+return	v:돌아오다, 돌려주다|n:귀환, 반납
+students	n:학생들
+shopping	n:쇼핑, 장보기
+account	n:계정, 계좌, 설명
+times	n:번, 횟수, 시대들
+sites	n:장소들, 사이트들
+level	n:수준, 단계, 층|a:평평한
+digital	a:디지털의
+profile	n:프로필, 옆모습
+previous	a:이전의
+form	n:양식, 형태|v:형성하다
+events	n:행사들, 사건들
+love	n:사랑|v:사랑하다, 아주 좋아하다
+old	a:나이 든, 오래된
+john	n:존 (남자 이름)
+main	a:주요한, 주된
+call	v:부르다, 전화하다|n:전화, 부름
+hours	n:시간들, 영업시간
+image	n:이미지, 그림, 상
+department	n:부서, 학과
+title	n:제목, 직함|v:제목을 붙이다
+description	n:설명, 묘사
+non	ab:'아닌'을 뜻하는 접두어 (non-)
+insurance	n:보험
+another	d:또 다른|pr:또 하나
+why	r:왜
+shall	x:~할 것이다, ~할까요 (격식)
+property	n:재산, 부동산, 속성
+class	n:수업, 반, 계층
+cd	n:CD, 음반
+still	r:아직도, 여전히|a:가만한
+money	n:돈
+quality	n:품질, 질|a:고급의
+every	d:모든, 매~
+listing	n:목록, 등록 정보
+content	n:내용물, 콘텐츠|a:만족하는
+country	n:나라, 시골
+private	a:사적인, 비공개의
+little	a:작은, 어린|d:거의 없는
+visit	v:방문하다|n:방문
+save	v:저장하다, 구하다, 아끼다
+tools	n:도구들
+low	a:낮은|r:낮게
+reply	v:대답하다, 답장하다|n:답장
+customer	n:고객
+december	n:12월
+compare	v:비교하다
+movies	n:영화들
+include	v:포함하다
+college	n:대학, 단과 대학
+value	n:가치, 값|v:소중히 여기다
+article	n:기사, 글, 물품
+york	n:요크 (영국 도시), New York의 일부
+man	n:남자, 인간
+card	n:카드
+jobs	n:일자리들, 직업들
+provide	v:제공하다
+food	n:음식
+source	n:출처, 근원
+author	n:저자, 작가
+different	a:다른
+press	v:누르다|n:언론, 인쇄기
+learn	v:배우다
+sale	n:판매, 할인 판매
+around	p:~주위에|r:주변에, 대략
+print	v:인쇄하다|n:인쇄물
+course	n:강좌, 과정, 코스
+job	n:직업, 일
+canada	n:캐나다
+process	n:과정|v:처리하다
+teen	n:십 대
+room	n:방, 공간
+stock	n:재고, 주식|v:채우다
+training	n:훈련, 교육
+too	r:너무, ~도 또한
+credit	n:신용, 칭찬, 학점
+point	n:점, 요점|v:가리키다
+join	v:가입하다, 합류하다
+science	n:과학
+men	n:남자들
+categories	n:범주들, 분류들
+advanced	a:고급의, 진보한
+west	n:서쪽|a:서쪽의
+sales	n:판매, 매출
+look	v:보다, ~처럼 보이다|n:봄, 표정
+english	n:영어|a:영국의, 영어의
+left	a:왼쪽의|n:왼쪽|v:떠났다 (leave의 과거)
+team	n:팀
+estate	n:부동산, 재산, 토지
+box	n:상자|v:상자에 넣다, 권투하다
+conditions	n:조건들, 상태들
+select	v:선택하다
+windows	n:창문들, 윈도우
+photos	n:사진들
+gay	a:동성애의, 명랑한
+thread	n:실, 게시글 묶음|v:꿰다
+week	n:주, 일주일
+category	n:범주, 분류
+note	n:메모, 음표|v:주목하다, 적어 두다
+live	v:살다|a:생방송의, 살아 있는
+large	a:큰, 많은
+gallery	n:갤러리, 화랑
+table	n:탁자, 표
+register	v:등록하다|n:등록부
+however	r:하지만, 그러나
+june	n:6월
+october	n:10월
+november	n:11월
+market	n:시장|v:판매하다, 홍보하다
+library	n:도서관
+really	r:정말로, 진짜
+action	n:행동, 조치
+start	v:시작하다|n:시작
+series	n:시리즈, 연속
+model	n:모델, 모형|v:모델을 하다
+features	n:특징들|v:특징으로 하다
+air	n:공기, 하늘|v:방송하다, 환기하다
+industry	n:산업, 공업
+plan	n:계획|v:계획하다
+human	a:인간의|n:인간
+provided	c:~라는 조건으로|v:제공했다
+tv	n:텔레비전
+yes	i:네, 예
+required	a:필수의, 필요한
+second	nu:두 번째의|n:초
+hot	a:뜨거운, 매운
+accessories	n:액세서리들, 부속품들
+cost	n:비용, 값|v:(비용이) 들다
+movie	n:영화
+forums	n:포럼들
+march	n:3월|v:행진하다
+la	ab:로스앤젤레스 (LA), 스페인어·프랑스어의 여성 관사
+september	n:9월
+better	a:더 좋은|r:더 잘
+say	v:말하다
+questions	n:질문들
+july	n:7월
+going	v:가고 있는 (go의 -ing형)|a:진행 중인
+medical	a:의료의, 의학의
