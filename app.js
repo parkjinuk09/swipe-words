@@ -2,7 +2,8 @@
 const KEY = 'swipe-words-v1', FKEY = 'swipe-words-filter-v1';
 const GAPS = [5, 12, 30];        // 모르는 단어: 모른다고 한 횟수별 재등장 간격(카드 수)
 const KGAPS = [30, 120, 400];     // 맞힌 단어: 1·2·3단계 후 재확인 간격, 4번째 맞히면 완전 암기
-const POS = { n: '명사', v: '동사', a: '형용사', r: '부사', p: '전치사', pr: '대명사', c: '접속사', d: '한정사', i: '감탄사', nu: '수사' };
+const DET = { the: 'ar', a: 'ar', an: 'ar', my: 'ps', your: 'ps', his: 'ps', her: 'ps', its: 'ps', our: 'ps', their: 'ps', whose: 'ps', this: 'dm', that: 'dm', these: 'dm', those: 'dm' };
+const POS = { n: '명사', v: '동사', a: '형용사', r: '부사', p: '전치사', pr: '대명사', c: '접속사', ar: '관사', ps: '소유격', dm: '지시어', d: '수량·한정어', i: '감탄사', nu: '수사' };
 const LEVELS = [
   { id: 1, name: '입문', desc: '1–1000', max: 1000 },
   { id: 2, name: '초급', desc: '1001–3000', max: 3000 },
@@ -163,10 +164,26 @@ function prefetch(w) { if (!defCache.has(w)) defCache.set(w, fetchDef(w).then(d 
 async function fetchDef(w) {
   try {
     const r = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w));
+    if (r.ok) {
+      const d = (await r.json())[0];
+      const ph = d.phonetic || (d.phonetics.find(p => p.text) || {}).text || '';
+      return { ph, meanings: d.meanings.slice(0, 3).map(m => ({ pos: m.partOfSpeech, def: m.definitions[0].definition, ex: (m.definitions.find(x => x.example) || {}).example })) };
+    }
+  } catch {}
+  return fetchWiktionary(w); // Free Dictionary에 없는 단어(your 등)는 Wiktionary로 대체
+}
+async function fetchWiktionary(w) {
+  try {
+    const r = await fetch('https://en.wiktionary.org/api/rest_v1/page/definition/' + encodeURIComponent(w));
     if (!r.ok) return null;
-    const d = (await r.json())[0];
-    const ph = d.phonetic || (d.phonetics.find(p => p.text) || {}).text || '';
-    return { ph, meanings: d.meanings.slice(0, 3).map(m => ({ pos: m.partOfSpeech, def: m.definitions[0].definition, ex: (m.definitions.find(x => x.example) || {}).example })) };
+    const strip = h => { const t = document.createElement('div'); t.innerHTML = h; return t.textContent.trim(); };
+    const meanings = [];
+    for (const e of (await r.json()).en || []) {
+      const x = e.definitions.map(d => ({ def: strip(d.definition), ex: d.examples && d.examples[0] ? strip(d.examples[0]) : '' })).find(d => d.def);
+      if (x) meanings.push({ pos: e.partOfSpeech.toLowerCase(), def: x.def, ex: x.ex });
+      if (meanings.length >= 3) break;
+    }
+    return meanings.length ? { ph: '', meanings } : null;
   } catch { return null; }
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -275,6 +292,11 @@ addEventListener('keydown', e => {
   D = await (await fetch('data.json')).json();
   words = D.w.map(x => x[0]);
   meta = D.w.map(x => ({ ko: x[1] ? x[1].split('|') : [], pos: x[2] ? x[2].split(',') : [], topics: x[3] }));
+  meta.forEach((m, i) => { // '한정사'는 어려우니 관사·소유격·지시어로 세분화
+    if (!m.pos.includes('d')) return;
+    const w = words[i], k = DET[w] || 'd';
+    m.pos = m.pos.map(p => p === 'd' ? k : p);
+  });
   load(); rebuildPool(); render();
 })();
 })();
