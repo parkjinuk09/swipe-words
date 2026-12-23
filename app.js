@@ -278,7 +278,7 @@ function counts(key, id) { // 다른 그룹 필터를 적용한 상태에서 이
 }
 function drawSheet() {
   const mk = (key, items) => items.map(([id, label]) =>
-    `<button class="chip ${draft[key].includes(id) ? 'on' : ''}" data-k="${key}" data-id="${id}">${label}<small>${counts(key, id).toLocaleString()}</small></button>`).join('');
+    `<button class="chip ${draft[key].includes(id) ? 'on' : ''}" aria-pressed="${draft[key].includes(id)}" data-k="${key}" data-id="${id}">${label}<small>${counts(key, id).toLocaleString()}</small></button>`).join('');
   $('fLevel').innerHTML = mk('level', LEVELS.map(l => [l.id, `Lv.${l.id} ${l.name}`]));
   $('fPos').innerHTML = mk('pos', Object.keys(POS).filter(p => D.w.some((_, i) => meta[i].pos.includes(p))).map(p => [p, POS[p]]));
   $('fTopic').innerHTML = mk('topic', D.topicOrder.map(t => [t, topicLabel(t)]));

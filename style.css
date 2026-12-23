@@ -19,8 +19,8 @@ h1 span{color:var(--ac);margin-left:3px}
 .chips.wrap{flex-wrap:wrap;overflow:visible;padding:4px 0}
 .chip{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--fg);padding:6px 11px;border-radius:99px;font-size:12.5px;cursor:pointer;transition:background .15s,border-color .15s}
 .chip small{color:var(--mut);margin-left:5px;font-size:11px}
-.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
-.chip.on small{color:#e3e6ff}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#0b0e1a;font-weight:700}
+.chip.on small{color:#2a3070}
 .chip.static{cursor:default;background:#262b36;font-size:12px;padding:5px 10px}
 .chipsEmpty{display:none}
 main{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
