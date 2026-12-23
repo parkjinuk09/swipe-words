@@ -65,10 +65,10 @@ function pick() {
 function render() {
   cur = pick();
   const total = pool.length;
-  let k = 0, l = 0;
-  for (const i of pool) { if (knownSet.has(i)) k++; else { const r = reviewMap.get(i); if (r) r.lv ? k++ : l++; } }
+  let k = 0, l = 0, prog = 0; // k: 완전 암기, l: 학습 중, prog: 단계별 가중 진행도
+  for (const i of pool) { if (knownSet.has(i)) { k++; prog++; } else { const r = reviewMap.get(i); if (r) { l++; prog += (r.lv || 0) / (KGAPS.length + 1); } } }
   el.known.textContent = k; el.learning.textContent = l; el.total.textContent = total;
-  el.fill.style.width = (total ? k / total * 100 : 0) + '%';
+  el.fill.style.width = (total ? prog / total * 100 : 0) + '%';
   el.undo.disabled = !history.length;
   renderChips();
   if (!cur) {
