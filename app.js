@@ -177,7 +177,7 @@ function flip() {
   if (flipped) showDef(words[cur.i]);
 }
 
-function prefetch(w) { if (!defCache.has(w)) defCache.set(w, fetchDef(w).then(d => { if (d) d.meanings.slice(0, 2).forEach(m => translate(m.def)); return d; })); return defCache.get(w); }
+function prefetch(w) { if (!defCache.has(w)) defCache.set(w, fetchDef(w).then(d => { if (d) d.meanings.slice(0, 2).forEach(m => translate(m.def)); else defCache.delete(w); return d; })); return defCache.get(w); }
 async function fetchDef(w) {
   try {
     const r = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w));
@@ -193,7 +193,7 @@ async function fetchWiktionary(w) {
   try {
     const r = await fetch('https://en.wiktionary.org/api/rest_v1/page/definition/' + encodeURIComponent(w));
     if (!r.ok) return null;
-    const strip = h => { const t = document.createElement('div'); t.innerHTML = h; return t.textContent.trim(); };
+    const strip = h => (new DOMParser().parseFromString(h, 'text/html').body.textContent || '').trim();
     const meanings = [];
     for (const e of (await r.json()).en || []) {
       const x = e.definitions.map(d => ({ def: strip(d.definition), ex: d.examples && d.examples[0] ? strip(d.examples[0]) : '' })).find(d => d.def);
@@ -237,7 +237,7 @@ function translate(text) {
 const POSKO = { noun: '명사', verb: '동사', adjective: '형용사', adverb: '부사', preposition: '전치사', pronoun: '대명사', conjunction: '접속사', determiner: '한정어', interjection: '감탄사', article: '관사', numeral: '수사', number: '수사', contraction: '축약형', particle: '불변화사', phrase: '구', prefix: '접두사', suffix: '접미사' };
 const exCache = new Map();
 function getExamples(w) {
-  if (!exCache.has(w)) exCache.set(w, fetch('/api/examples?w=' + encodeURIComponent(w)).then(r => r.json()).then(d => d.examples || []).catch(() => []));
+  if (!exCache.has(w)) exCache.set(w, fetch('/api/examples?w=' + encodeURIComponent(w)).then(r => r.json()).then(d => { if (!d.examples || !d.examples.length) exCache.delete(w); return d.examples || []; }).catch(() => { exCache.delete(w); return []; }));
   return exCache.get(w);
 }
 async function showDef(w) {
@@ -246,16 +246,20 @@ async function showDef(w) {
   const head = `<h3>${esc(w)}</h3>`;
   const koHtml = ko.length ? `<div class="ko">${esc(ko.join(', '))}</div>` : '';
   el.back.innerHTML = head + koHtml + `<hr><div class="load">설명과 예문 불러오는 중…</div>`;
-  const [d, ex] = await Promise.all([prefetch(w), getExamples(w)]);
+  const d = await prefetch(w);
   if (!cur || cur.i !== i) return;
   const ms = d ? d.meanings.filter(m => m.pos !== 'contraction').slice(0, 2) : [];
   const expl = ms.map((m, k) => `<span class="p">${esc(POSKO[m.pos] || m.pos)}</span><p class="tr" data-k="${k}">번역 중…</p>`).join('');
-  const exHtml = ex.length ? `<div class="exs">${ex.map((e, n) => `<button class="exb" data-n="${n}"><span class="en">🔊 ${esc(e.en)}</span><span class="kr" data-n="${n}">${esc(e.ko || '')}</span></button>`).join('')}</div>` : '';
-  const none = !ms.length && !ex.length ? '<p class="tr">설명을 찾지 못했어요. 아래 링크를 확인하세요.</p>' : '';
-  el.back.innerHTML = head + (d && d.ph ? `<div class="ph">${esc(d.ph)}</div>` : '') + koHtml + '<hr>' + expl + exHtml + none + link;
-  el.back._ex = ex;
+  el.back.innerHTML = head + (d && d.ph ? `<div class="ph">${esc(d.ph)}</div>` : '') + koHtml + '<hr>' + expl + '<div class="exs"><div class="load">예문 불러오는 중…</div></div>' + link;
+  el.back._ex = [];
   const put = (sel, t, fallback) => { if (!cur || cur.i !== i) return; const n = el.back.querySelector(sel); if (n) { if (t) n.textContent = t; else if (fallback) { n.textContent = fallback; n.classList.add('en-fb'); } else n.remove(); } };
   ms.forEach(async (m, k) => put(`.tr[data-k="${k}"]`, await translate(m.def), m.def));
+  const ex = await getExamples(w);
+  if (!cur || cur.i !== i) return;
+  el.back._ex = ex;
+  const box = el.back.querySelector('.exs');
+  if (box) box.innerHTML = ex.map((e, n) => `<button class="exb" data-n="${n}"><span class="en">🔊 ${esc(e.en)}</span><span class="kr" data-n="${n}">${esc(e.ko || '')}</span></button>`).join('');
+  if (!ex.length && !ms.length && box) box.innerHTML = '<p class="tr">설명을 찾지 못했어요. 아래 링크를 확인하세요.</p>';
   ex.forEach(async (e, n) => { if (!e.ko) put(`.kr[data-n="${n}"]`, await translate(e.en)); });
 }
 
