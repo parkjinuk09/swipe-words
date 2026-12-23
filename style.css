@@ -107,3 +107,4 @@ footer{display:flex;justify-content:center;align-items:center;gap:16px;padding:1
 .exb .kr:empty{display:none}
 .back>*{flex:none}
 .back .tr{-webkit-line-clamp:3}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#3a1f28;color:#fecdd3;padding:10px 16px;border-radius:12px;font-size:13px;z-index:50;max-width:90vw;text-align:center}

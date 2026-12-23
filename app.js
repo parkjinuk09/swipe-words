@@ -26,15 +26,24 @@ const defCache = new Map();
 const levelOf = i => LEVELS.find(l => i < l.max) || LEVELS[3];
 const lvId = i => i < 1000 ? 1 : i < 3000 ? 2 : i < 6000 ? 3 : 4;
 function sync() { knownSet.clear(); reviewMap.clear(); S.known.forEach(i => knownSet.add(i)); S.review.forEach(r => reviewMap.set(r.i, r)); }
-const load = () => { try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); Object.assign(F, JSON.parse(localStorage.getItem(FKEY)) || {}); } catch {} migrate(); sync(); };
+const load = () => {
+  const raw = localStorage.getItem(KEY);
+  try { Object.assign(S, JSON.parse(raw) || {}); } catch { if (raw) safeSet(KEY + '-corrupt', raw); } // 깨진 기록은 덮어쓰기 전에 따로 보관
+  try { Object.assign(F, JSON.parse(localStorage.getItem(FKEY)) || {}); } catch {}
+  if (!Array.isArray(S.known) || !Array.isArray(S.review)) S = { v: 0, tick: 0, known: [], review: [] };
+  migrate(); sync();
+};
 function migrate() { // v1: '알아요'는 영구 삭제였음 → 잊을 수 있으니 재확인 대상으로 전환
   if (S.v === 2) return;
   S.review.forEach(r => r.lv = 0);
   S.known.forEach((i, n) => S.review.push({ i, lv: 1, miss: 0, due: S.tick + KGAPS[0] + (n % 60) }));
   S.known = []; S.v = 2; save();
 }
-const save = () => localStorage.setItem(KEY, JSON.stringify(S));
-const saveF = () => localStorage.setItem(FKEY, JSON.stringify(F));
+let warned = false;
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 4000); }
+function safeSet(k, v) { try { localStorage.setItem(k, v); } catch { if (!warned) { warned = true; toast('저장 공간이 부족하거나 막혀 있어 진행 상황을 저장하지 못했어요.'); } } }
+const save = () => safeSet(KEY, JSON.stringify(S));
+const saveF = () => safeSet(FKEY, JSON.stringify(F));
 
 const match = (i, f = F) => (!f.level.length || f.level.includes(lvId(i))) &&
   (!f.pos.length || meta[i].pos.some(p => f.pos.includes(p))) &&
@@ -302,7 +311,7 @@ addEventListener('keydown', e => {
 });
 
 (async () => {
-  D = await (await fetch('data.json')).json();
+  try { D = await (await fetch('data.json')).json(); } catch { $('word').textContent = '불러오기 실패'; $('tag').textContent = '새로고침해 주세요'; return; }
   words = D.w.map(x => x[0]);
   meta = D.w.map(x => ({ ko: x[1] ? x[1].split('|') : [], pos: x[2] ? x[2].split(',') : [], topics: x[3] }));
   meta.forEach((m, i) => { // '한정사'는 어려우니 관사·소유격·지시어로 세분화
