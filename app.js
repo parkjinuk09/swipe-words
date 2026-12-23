@@ -300,14 +300,15 @@ $('btnUnknown').onclick = () => answer(false);
 $('btnUndo').onclick = undo;
 $('btnSpeak').onclick = speak;
 addEventListener('keydown', e => {
-  if (e.repeat) return;
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'Escape') return closeSheet();
   if (!el.sheet.hidden) return;
-  if (e.key === 'ArrowLeft') answer(true);
-  else if (e.key === 'ArrowRight') answer(false);
-  else if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); flip(); }
-  else if (e.key.toLowerCase() === 'z') undo();
-  else if (e.key.toLowerCase() === 's') speak();
+  if (e.code === 'Space' && e.target.closest('button, a')) return; // 버튼에 포커스가 있으면 그 버튼이 동작
+  if (e.code === 'ArrowLeft') answer(true);
+  else if (e.code === 'ArrowRight') answer(false);
+  else if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); flip(); }
+  else if (e.code === 'KeyZ') undo(); // 한글 입력 상태에서도 동작
+  else if (e.code === 'KeyS') speak();
 });
 
 (async () => {
