@@ -78,7 +78,7 @@ function render() {
   el.tag.textContent = cur.lv ? '다시 확인 · 알았던 단어' : cur.miss ? `복습 · ${cur.miss}회 모름` : '';
   flipped = false; el.card.classList.remove('flipped');
   el.back.innerHTML = ''; el.back.scrollTop = 0;
-  prefetch(words[i]);
+  prefetch(words[i]); getExamples(words[i]);
 }
 
 function renderChips() {
@@ -133,7 +133,7 @@ function stamps(k, u) {
 
 let sx = 0, sy = 0, dx = 0, drag = false, moved = false;
 el.card.addEventListener('pointerdown', e => {
-  if (busy || e.target.closest('a')) return;
+  if (busy || e.target.closest('a, .exb')) return;
   drag = true; moved = false; sx = e.clientX; sy = e.clientY; dx = 0;
   el.card.setPointerCapture(e.pointerId); el.card.classList.add('dragging'); el.card.classList.remove('anim');
 });
@@ -217,31 +217,36 @@ function translate(text) {
   trPending.set(text, p); return p;
 }
 
+const POSKO = { noun: '명사', verb: '동사', adjective: '형용사', adverb: '부사', preposition: '전치사', pronoun: '대명사', conjunction: '접속사', determiner: '한정어', interjection: '감탄사', article: '관사', numeral: '수사', number: '수사', contraction: '축약형', particle: '불변화사', phrase: '구', prefix: '접두사', suffix: '접미사' };
+const exCache = new Map();
+function getExamples(w) {
+  if (!exCache.has(w)) exCache.set(w, fetch('/api/examples?w=' + encodeURIComponent(w)).then(r => r.json()).then(d => d.examples || []).catch(() => []));
+  return exCache.get(w);
+}
 async function showDef(w) {
   const i = cur.i, ko = meta[i].ko;
   const link = `<a href="https://en.dict.naver.com/#/search?query=${encodeURIComponent(w)}" target="_blank" rel="noopener">네이버 사전에서 더 보기 ↗</a>`;
   const head = `<h3>${esc(w)}</h3>`;
-  const koHtml = ko.length ? `<div class="ko">${esc(ko.join(', '))}</div>` : `<div class="ko none">한글 뜻 데이터가 없어요. 아래 링크를 확인하세요.</div>`;
-  el.back.innerHTML = head + koHtml + `<hr><div class="load">영영 뜻 불러오는 중…</div>`;
-  const d = await prefetch(w);
+  const koHtml = ko.length ? `<div class="ko">${esc(ko.join(', '))}</div>` : '';
+  el.back.innerHTML = head + koHtml + `<hr><div class="load">설명과 예문 불러오는 중…</div>`;
+  const [d, ex] = await Promise.all([prefetch(w), getExamples(w)]);
   if (!cur || cur.i !== i) return;
-  if (!d) { el.back.innerHTML = head + koHtml + '<hr><p class="ex">영영 뜻을 찾지 못했어요.</p>' + link; return; }
-  const ms = d.meanings.slice(0, 2);
-  el.back.innerHTML = head + (d.ph ? `<div class="ph">${esc(d.ph)}</div>` : '') + koHtml + '<hr>' +
-    ms.map((m, k) => `<span class="p">${esc(m.pos)}</span><p>${esc(m.def)}</p><p class="tr" data-k="${k}">번역 중…</p>${m.ex && k === 0 ? `<p class="ex">“${esc(m.ex)}”</p>` : ''}`).join('') + link;
-  ms.forEach(async (m, k) => {
-    const t = await translate(m.def);
-    if (!cur || cur.i !== i) return;
-    const node = el.back.querySelector(`.tr[data-k="${k}"]`);
-    if (!node) return;
-    if (t) node.textContent = t; else node.remove();
-  });
+  const ms = d ? d.meanings.filter(m => m.pos !== 'contraction').slice(0, 2) : [];
+  const expl = ms.map((m, k) => `<span class="p">${esc(POSKO[m.pos] || m.pos)}</span><p class="tr" data-k="${k}">번역 중…</p>`).join('');
+  const exHtml = ex.length ? `<div class="exs">${ex.map((e, n) => `<button class="exb" data-n="${n}"><span class="en">🔊 ${esc(e.en)}</span><span class="kr" data-n="${n}">${esc(e.ko || '')}</span></button>`).join('')}</div>` : '';
+  const none = !ms.length && !ex.length ? '<p class="tr">설명을 찾지 못했어요. 아래 링크를 확인하세요.</p>' : '';
+  el.back.innerHTML = head + (d && d.ph ? `<div class="ph">${esc(d.ph)}</div>` : '') + koHtml + '<hr>' + expl + exHtml + none + link;
+  el.back._ex = ex;
+  const put = (sel, t, fallback) => { if (!cur || cur.i !== i) return; const n = el.back.querySelector(sel); if (n) { if (t) n.textContent = t; else if (fallback) { n.textContent = fallback; n.classList.add('en-fb'); } else n.remove(); } };
+  ms.forEach(async (m, k) => put(`.tr[data-k="${k}"]`, await translate(m.def), m.def));
+  ex.forEach(async (e, n) => { if (!e.ko) put(`.kr[data-n="${n}"]`, await translate(e.en)); });
 }
 
-function speak() {
-  if (!cur || !('speechSynthesis' in window)) return;
+function speak(text) {
+  if (typeof text !== 'string') text = cur && words[cur.i];
+  if (!text || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(words[cur.i]); u.lang = 'en-US'; u.rate = .9; speechSynthesis.speak(u);
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = .9; speechSynthesis.speak(u);
 }
 
 // ---- 필터 시트 ----
@@ -273,6 +278,10 @@ $('scrim').onclick = closeSheet;
 $('openFilter').onclick = openSheet;
 $('doneFilter').onclick = openSheet;
 
+el.back.addEventListener('click', e => {
+  const b = e.target.closest('.exb'); if (!b || !el.back._ex) return;
+  speak(el.back._ex[+b.dataset.n].en);
+});
 $('btnKnown').onclick = () => answer(true);
 $('btnUnknown').onclick = () => answer(false);
 $('btnUndo').onclick = undo;
