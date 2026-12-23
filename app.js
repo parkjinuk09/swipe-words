@@ -1,55 +1,97 @@
 (() => {
-const KEY = 'swipe-words-v1';
-const GAPS = [5, 12, 30]; // 몰라요 누적 횟수에 따라 다시 나오는 간격(카드 수)
+const KEY = 'swipe-words-v1', FKEY = 'swipe-words-filter-v1';
+const GAPS = [5, 12, 30];
+const POS = { n: '명사', v: '동사', a: '형용사', r: '부사', p: '전치사', pr: '대명사', c: '접속사', d: '한정사', i: '감탄사', nu: '수사' };
+const LEVELS = [
+  { id: 1, name: '입문', desc: '1–1000', max: 1000 },
+  { id: 2, name: '초급', desc: '1001–3000', max: 3000 },
+  { id: 3, name: '중급', desc: '3001–6000', max: 6000 },
+  { id: 4, name: '고급', desc: '6001+', max: Infinity }
+];
+const TOPIC_KO = { computing: '컴퓨터', law: '법', sports: '스포츠', music: '음악', medicine: '의학', business: '비즈니스', finance: '금융', military: '군사', religion: '종교', mathematics: '수학', biology: '생물', chemistry: '화학', physics: '물리', transport: '교통', education: '교육', politics: '정치', government: '정부', food: '음식', nautical: '항해', anatomy: '해부', geography: '지리', literature: '문학', history: '역사', economics: '경제', engineering: '공학', architecture: '건축', art: '예술', botany: '식물', zoology: '동물', electronics: '전자', games: '게임', photography: '사진', linguistics: '언어학', geology: '지질', astronomy: '천문', clothing: '의류', theater: '연극', film: '영화', television: '방송', internet: '인터넷', telecommunications: '통신', aviation: '항공', automotive: '자동차', vehicles: '탈것', agriculture: '농업', psychology: '심리', philosophy: '철학', sociology: '사회', medicine_: '의학', pharmacology: '약학', mathematics_: '수학', mechanics: '기계', music_: '음악', construction: '건설', weather: '날씨', mining: '광업', chemistry_: '화학', sexuality: '성', fashion: '패션', media: '미디어', journalism: '언론', mythology: '신화', cooking: '요리', accounting: '회계', banking: '은행', insurance: '보험', statistics: '통계', software: '소프트웨어', programming: '프로그래밍', mathematics__: '수학' };
 const $ = id => document.getElementById(id);
-const el = { card: $('card'), word: $('word'), rank: $('rank'), tag: $('tag'), back: $('back'),
-  known: $('sKnown'), learning: $('sLearning'), left: $('sLeft'), fill: $('barFill'),
-  undo: $('btnUndo'), done: $('done'), stack: $('stack') };
+const el = { card: $('card'), word: $('word'), rank: $('rank'), lv: $('lv'), pos: $('posTags'), tag: $('tag'), back: $('back'),
+  known: $('sKnown'), learning: $('sLearning'), total: $('sTotal'), fill: $('barFill'), undo: $('btnUndo'),
+  done: $('done'), stack: $('stack'), chips: $('activeChips'), badge: $('fBadge'), sheet: $('sheet') };
 
-let words = [];
-let S = { next: 0, tick: 0, known: [], review: [] }; // review: {i, due, miss}
-let cur = null, history = [], flipped = false, busy = false;
+let D = null, words = [], meta = [];
+let S = { tick: 0, known: [], review: [] };
+let F = { level: [], pos: [], topic: [] };
+let cur = null, history = [], flipped = false, busy = false, pool = [];
+const knownSet = new Set(), reviewMap = new Map();
 const defCache = new Map();
 
-const load = () => { try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch {} };
+const levelOf = i => LEVELS.find(l => i < l.max) || LEVELS[3];
+const lvId = i => i < 1000 ? 1 : i < 3000 ? 2 : i < 6000 ? 3 : 4;
+function sync() { knownSet.clear(); reviewMap.clear(); S.known.forEach(i => knownSet.add(i)); S.review.forEach(r => reviewMap.set(r.i, r)); }
+const load = () => { try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); Object.assign(F, JSON.parse(localStorage.getItem(FKEY)) || {}); } catch {} sync(); };
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const saveF = () => localStorage.setItem(FKEY, JSON.stringify(F));
+
+const match = (i, f = F) => (!f.level.length || f.level.includes(lvId(i))) &&
+  (!f.pos.length || meta[i].pos.some(p => f.pos.includes(p))) &&
+  (!f.topic.length || meta[i].topics.some(t => f.topic.includes(t)));
+const hasFilter = () => F.level.length + F.pos.length + F.topic.length > 0;
+
+function rebuildPool() { pool = []; for (let i = 0; i < words.length; i++) if (match(i)) pool.push(i); }
 
 function pick() {
-  const due = S.review.filter(r => r.due <= S.tick).sort((a, b) => a.due - b.due)[0];
-  if (due) return { i: due.i, review: due.miss };
-  if (S.next < words.length) return { i: S.next, review: 0 };
-  const r = S.review.slice().sort((a, b) => a.due - b.due)[0]; // 새 단어가 없으면 복습을 앞당김
-  return r ? { i: r.i, review: r.miss } : null;
+  let due = null;
+  for (const r of S.review) if (r.due <= S.tick && match(r.i) && (!due || r.due < due.due)) due = r;
+  if (due) return { i: due.i, miss: due.miss };
+  for (const i of pool) if (!knownSet.has(i) && !reviewMap.has(i)) return { i, miss: 0 };
+  let early = null;
+  for (const r of S.review) if (match(r.i) && (!early || r.due < early.due)) early = r;
+  return early ? { i: early.i, miss: early.miss } : null;
 }
 
 function render() {
   cur = pick();
-  const total = words.length, k = S.known.length;
-  el.known.textContent = k; el.learning.textContent = S.review.length;
-  el.left.textContent = total - k - S.review.length;
-  el.fill.style.width = (k / total * 100) + '%';
+  const total = pool.length;
+  const k = pool.filter(i => knownSet.has(i)).length, l = pool.filter(i => reviewMap.has(i)).length;
+  el.known.textContent = k; el.learning.textContent = l; el.total.textContent = total;
+  el.fill.style.width = (total ? k / total * 100 : 0) + '%';
   el.undo.disabled = !history.length;
-  if (!cur) { el.stack.hidden = true; el.done.hidden = false; return; }
+  renderChips();
+  if (!cur) {
+    el.stack.hidden = true; el.done.hidden = false;
+    $('doneTitle').textContent = total ? '🎉 이 조건의 단어를 모두 끝냈어요' : '조건에 맞는 단어가 없어요';
+    $('doneMsg').textContent = total ? `${total.toLocaleString()}개를 모두 암기했습니다. 다른 필터로 이어서 해보세요.` : '필터를 조금 넓혀보세요.';
+    return;
+  }
   el.stack.hidden = false; el.done.hidden = true;
-  el.word.textContent = words[cur.i];
-  el.rank.textContent = `#${cur.i + 1}`;
-  el.tag.textContent = cur.review ? `복습 · ${cur.review}회 틀림` : '';
+  const i = cur.i, m = meta[i], lv = levelOf(i);
+  el.word.textContent = words[i];
+  el.rank.textContent = `#${i + 1}`;
+  el.lv.textContent = `Lv.${lv.id} ${lv.name}`; el.lv.className = 'lv l' + lv.id;
+  el.pos.innerHTML = m.pos.map(p => `<span>${POS[p]}</span>`).join('');
+  el.tag.textContent = cur.miss ? `복습 · ${cur.miss}회 틀림` : '';
   flipped = false; el.card.classList.remove('flipped');
   el.back.innerHTML = ''; el.back.scrollTop = 0;
-  prefetch(words[cur.i]);
+  prefetch(words[i]);
 }
+
+function renderChips() {
+  const out = [];
+  F.level.forEach(v => out.push(`Lv.${v} ${LEVELS[v - 1].name}`));
+  F.pos.forEach(v => out.push(POS[v]));
+  F.topic.forEach(v => out.push(topicLabel(v)));
+  el.chips.innerHTML = out.map(t => `<span class="chip static">${t}</span>`).join('');
+  el.chips.style.display = out.length ? '' : 'none';
+  el.badge.hidden = !out.length; el.badge.textContent = out.length;
+}
+const topicLabel = t => TOPIC_KO[D.t[t]] || D.t[t];
 
 function answer(known) {
   if (!cur || busy) return;
   busy = true;
   history.push(JSON.stringify(S)); if (history.length > 30) history.shift();
-  const rIdx = S.review.findIndex(r => r.i === cur.i);
-  const prev = rIdx >= 0 ? S.review.splice(rIdx, 1)[0] : null;
-  if (!prev && cur.i === S.next) S.next++;
+  const idx = S.review.findIndex(r => r.i === cur.i);
+  const prev = idx >= 0 ? S.review.splice(idx, 1)[0] : null;
   S.tick++;
   if (known) S.known.push(cur.i);
   else { const miss = (prev ? prev.miss : 0) + 1; S.review.push({ i: cur.i, miss, due: S.tick + GAPS[Math.min(miss - 1, GAPS.length - 1)] }); }
-  save();
+  save(); sync();
   const dir = known ? -1 : 1;
   el.card.classList.add('anim');
   el.card.style.transform = `translate(${dir * 600}px,40px) rotate(${dir * 25}deg)`;
@@ -57,14 +99,15 @@ function answer(known) {
   setTimeout(() => {
     el.card.classList.remove('anim'); el.card.style.transition = 'none';
     el.card.style.transform = ''; el.card.style.opacity = ''; stamps(0, 0);
-    render(); void el.card.offsetWidth; el.card.style.transition = ''; busy = false;
+    el.card.querySelector('.inner').style.transition = 'none';
+    render(); void el.card.offsetWidth; el.card.style.transition = ''; el.card.querySelector('.inner').style.transition = ''; busy = false;
     speak();
   }, 300);
 }
 
 function undo() {
   if (!history.length || busy) return;
-  S = JSON.parse(history.pop()); save(); render();
+  S = JSON.parse(history.pop()); save(); sync(); render();
 }
 
 function stamps(k, u) {
@@ -72,10 +115,9 @@ function stamps(k, u) {
   el.card.querySelector('.stamp.unknown').style.opacity = u;
 }
 
-// 드래그
 let sx = 0, sy = 0, dx = 0, drag = false, moved = false;
 el.card.addEventListener('pointerdown', e => {
-  if (busy || (flipped && e.target.closest('.back a'))) return;
+  if (busy || e.target.closest('a')) return;
   drag = true; moved = false; sx = e.clientX; sy = e.clientY; dx = 0;
   el.card.setPointerCapture(e.pointerId); el.card.classList.add('dragging'); el.card.classList.remove('anim');
 });
@@ -97,32 +139,71 @@ el.card.addEventListener('pointerup', end);
 el.card.addEventListener('pointercancel', end);
 
 function flip() {
-  if (!cur) return;
+  if (!cur || busy) return;
   flipped = !flipped; el.card.classList.toggle('flipped', flipped);
   if (flipped) showDef(words[cur.i]);
 }
 
-// 뜻 조회 (Free Dictionary API)
-function prefetch(w) { if (!defCache.has(w)) defCache.set(w, fetchDef(w)); return defCache.get(w); }
+function prefetch(w) { if (!defCache.has(w)) defCache.set(w, fetchDef(w).then(d => { if (d) d.meanings.slice(0, 2).forEach(m => translate(m.def)); return d; })); return defCache.get(w); }
 async function fetchDef(w) {
   try {
     const r = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w));
     if (!r.ok) return null;
     const d = (await r.json())[0];
     const ph = d.phonetic || (d.phonetics.find(p => p.text) || {}).text || '';
-    const meanings = d.meanings.slice(0, 3).map(m => ({ pos: m.partOfSpeech, def: m.definitions[0].definition, ex: m.definitions.find(x => x.example)?.example }));
-    return { ph, meanings };
+    return { ph, meanings: d.meanings.slice(0, 3).map(m => ({ pos: m.partOfSpeech, def: m.definitions[0].definition, ex: (m.definitions.find(x => x.example) || {}).example })) };
   } catch { return null; }
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// 영영 뜻 한글 번역 (브라우저에서 번역, 결과는 localStorage에 캐시)
+const TKEY = 'swipe-words-tr-v1';
+let trCache = {}; try { trCache = JSON.parse(localStorage.getItem(TKEY)) || {}; } catch {}
+const trPending = new Map();
+function translate(text) {
+  if (trCache[text]) return Promise.resolve(trCache[text]);
+  if (trPending.has(text)) return trPending.get(text);
+  const p = (async () => {
+    let out = null;
+    try {
+      const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t&q=' + encodeURIComponent(text));
+      if (r.ok) out = (await r.json())[0].map(s => s[0]).join('');
+    } catch {}
+    if (!out) try {
+      const r = await fetch('https://api.mymemory.translated.net/get?langpair=en|ko&q=' + encodeURIComponent(text));
+      const t = (await r.json()).responseData.translatedText;
+      if (t && !/MYMEMORY|QUERY LENGTH/i.test(t)) out = t;
+    } catch {}
+    if (out) {
+      trCache[text] = out;
+      const keys = Object.keys(trCache); if (keys.length > 1500) delete trCache[keys[0]];
+      try { localStorage.setItem(TKEY, JSON.stringify(trCache)); } catch {}
+    }
+    trPending.delete(text);
+    return out;
+  })();
+  trPending.set(text, p); return p;
+}
+
 async function showDef(w) {
-  const link = `<a href="https://en.dict.naver.com/#/search?query=${encodeURIComponent(w)}" target="_blank" rel="noopener">네이버 사전에서 한글 뜻 보기 ↗</a>`;
-  el.back.innerHTML = `<h3>${esc(w)}</h3><div class="load">불러오는 중…</div>`;
+  const i = cur.i, ko = meta[i].ko;
+  const link = `<a href="https://en.dict.naver.com/#/search?query=${encodeURIComponent(w)}" target="_blank" rel="noopener">네이버 사전에서 더 보기 ↗</a>`;
+  const head = `<h3>${esc(w)}</h3>`;
+  const koHtml = ko.length ? `<div class="ko">${esc(ko.join(', '))}</div>` : `<div class="ko none">한글 뜻 데이터가 없어요. 아래 링크를 확인하세요.</div>`;
+  el.back.innerHTML = head + koHtml + `<hr><div class="load">영영 뜻 불러오는 중…</div>`;
   const d = await prefetch(w);
-  if (words[cur.i] !== w) return;
-  if (!d) { el.back.innerHTML = `<h3>${esc(w)}</h3><p class="ex">영영 뜻을 찾지 못했어요.</p>${link}`; return; }
-  el.back.innerHTML = `<h3>${esc(w)}</h3><div class="ph">${esc(d.ph)}</div>` +
-    d.meanings.map(m => `<span class="pos">${esc(m.pos)}</span><p>${esc(m.def)}</p>${m.ex ? `<p class="ex">“${esc(m.ex)}”</p>` : ''}`).join('') + link;
+  if (!cur || cur.i !== i) return;
+  if (!d) { el.back.innerHTML = head + koHtml + '<hr><p class="ex">영영 뜻을 찾지 못했어요.</p>' + link; return; }
+  const ms = d.meanings.slice(0, 2);
+  el.back.innerHTML = head + (d.ph ? `<div class="ph">${esc(d.ph)}</div>` : '') + koHtml + '<hr>' +
+    ms.map((m, k) => `<span class="p">${esc(m.pos)}</span><p>${esc(m.def)}</p><p class="tr" data-k="${k}">번역 중…</p>${m.ex && k === 0 ? `<p class="ex">“${esc(m.ex)}”</p>` : ''}`).join('') + link;
+  ms.forEach(async (m, k) => {
+    const t = await translate(m.def);
+    if (!cur || cur.i !== i) return;
+    const node = el.back.querySelector(`.tr[data-k="${k}"]`);
+    if (!node) return;
+    if (t) node.textContent = t; else node.remove();
+  });
 }
 
 function speak() {
@@ -131,22 +212,54 @@ function speak() {
   const u = new SpeechSynthesisUtterance(words[cur.i]); u.lang = 'en-US'; u.rate = .9; speechSynthesis.speak(u);
 }
 
+// ---- 필터 시트 ----
+let draft = null;
+function counts(key, id) { // 다른 그룹 필터를 적용한 상태에서 이 칩을 눌렀을 때 단어 수
+  const f = { ...draft, [key]: [id] }; let n = 0;
+  for (let i = 0; i < words.length; i++) if (match(i, f)) n++; return n;
+}
+function drawSheet() {
+  const mk = (key, items) => items.map(([id, label]) =>
+    `<button class="chip ${draft[key].includes(id) ? 'on' : ''}" data-k="${key}" data-id="${id}">${label}<small>${counts(key, id).toLocaleString()}</small></button>`).join('');
+  $('fLevel').innerHTML = mk('level', LEVELS.map(l => [l.id, `Lv.${l.id} ${l.name}`]));
+  $('fPos').innerHTML = mk('pos', Object.keys(POS).filter(p => D.w.some((_, i) => meta[i].pos.includes(p))).map(p => [p, POS[p]]));
+  $('fTopic').innerHTML = mk('topic', D.topicOrder.map(t => [t, topicLabel(t)]));
+  let n = 0; for (let i = 0; i < words.length; i++) if (match(i, draft)) n++;
+  $('fApply').textContent = n ? `${n.toLocaleString()}개 단어로 시작` : '조건에 맞는 단어가 없어요';
+  $('fApply').disabled = !n;
+}
+function openSheet() { draft = JSON.parse(JSON.stringify(F)); drawSheet(); el.sheet.hidden = false; }
+const closeSheet = () => { el.sheet.hidden = true; };
+el.sheet.addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const k = c.dataset.k, id = k === 'pos' ? c.dataset.id : +c.dataset.id, a = draft[k], p = a.indexOf(id);
+  p >= 0 ? a.splice(p, 1) : a.push(id); drawSheet();
+});
+$('fReset').onclick = () => { draft = { level: [], pos: [], topic: [] }; drawSheet(); };
+$('fApply').onclick = () => { F = draft; saveF(); closeSheet(); rebuildPool(); render(); };
+$('scrim').onclick = closeSheet;
+$('openFilter').onclick = openSheet;
+$('doneFilter').onclick = openSheet;
+
 $('btnKnown').onclick = () => answer(true);
 $('btnUnknown').onclick = () => answer(false);
 $('btnUndo').onclick = undo;
 $('btnSpeak').onclick = speak;
-$('reset').onclick = () => { if (confirm('진행 상황을 모두 지울까요?')) { S = { next: 0, tick: 0, known: [], review: [] }; history = []; save(); render(); } };
 addEventListener('keydown', e => {
+  if (e.repeat) return;
+  if (e.key === 'Escape') return closeSheet();
+  if (!el.sheet.hidden) return;
   if (e.key === 'ArrowLeft') answer(true);
   else if (e.key === 'ArrowRight') answer(false);
-  else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); flip(); }
+  else if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); flip(); }
   else if (e.key.toLowerCase() === 'z') undo();
   else if (e.key.toLowerCase() === 's') speak();
 });
 
 (async () => {
-  load();
-  words = (await (await fetch('words.txt')).text()).split('\n').map(s => s.trim()).filter(Boolean);
-  render();
+  D = await (await fetch('data.json')).json();
+  words = D.w.map(x => x[0]);
+  meta = D.w.map(x => ({ ko: x[1] ? x[1].split('|') : [], pos: x[2] ? x[2].split(',') : [], topics: x[3] }));
+  load(); rebuildPool(); render();
 })();
 })();
