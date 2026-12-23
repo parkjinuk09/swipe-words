@@ -1,16 +1,6 @@
-(() => {
+import { GAPS, KGAPS, DET, POS, LEVELS, TOPIC_KO, POSKO } from './constants.js';
+import { prefetch, translate, getExamples, esc } from './dict.js';
 const KEY = 'swipe-words-v1', FKEY = 'swipe-words-filter-v1';
-const GAPS = [5, 12, 30];        // 모르는 단어: 모른다고 한 횟수별 재등장 간격(카드 수)
-const KGAPS = [30, 120, 400];     // 맞힌 단어: 1·2·3단계 후 재확인 간격, 4번째 맞히면 완전 암기
-const DET = { the: 'ar', a: 'ar', an: 'ar', my: 'ps', your: 'ps', his: 'ps', her: 'ps', its: 'ps', our: 'ps', their: 'ps', whose: 'ps', this: 'dm', that: 'dm', these: 'dm', those: 'dm' };
-const POS = { n: '명사', v: '동사', a: '형용사', r: '부사', p: '전치사', pr: '대명사', c: '접속사', ar: '관사', ps: '소유격', dm: '지시어', d: '수량·한정어', i: '감탄사', nu: '수사' };
-const LEVELS = [
-  { id: 1, name: '입문', desc: '1–1000', max: 1000 },
-  { id: 2, name: '초급', desc: '1001–3000', max: 3000 },
-  { id: 3, name: '중급', desc: '3001–6000', max: 6000 },
-  { id: 4, name: '고급', desc: '6001+', max: Infinity }
-];
-const TOPIC_KO = { computing: '컴퓨터', law: '법', sports: '스포츠', music: '음악', medicine: '의학', business: '비즈니스', finance: '금융', military: '군사', religion: '종교', mathematics: '수학', biology: '생물', chemistry: '화학', physics: '물리', transport: '교통', education: '교육', politics: '정치', government: '정부', food: '음식', nautical: '항해', anatomy: '해부', geography: '지리', literature: '문학', history: '역사', economics: '경제', engineering: '공학', architecture: '건축', art: '예술', botany: '식물', zoology: '동물', electronics: '전자', games: '게임', photography: '사진', linguistics: '언어학', geology: '지질', astronomy: '천문', clothing: '의류', theater: '연극', film: '영화', television: '방송', internet: '인터넷', telecommunications: '통신', aviation: '항공', automotive: '자동차', vehicles: '탈것', agriculture: '농업', psychology: '심리', philosophy: '철학', sociology: '사회', medicine_: '의학', pharmacology: '약학', mathematics_: '수학', mechanics: '기계', music_: '음악', construction: '건설', weather: '날씨', mining: '광업', chemistry_: '화학', sexuality: '성', fashion: '패션', media: '미디어', journalism: '언론', mythology: '신화', cooking: '요리', accounting: '회계', banking: '은행', insurance: '보험', statistics: '통계', software: '소프트웨어', programming: '프로그래밍', mathematics__: '수학' };
 const $ = id => document.getElementById(id);
 const el = { card: $('card'), word: $('word'), rank: $('rank'), lv: $('lv'), pos: $('posTags'), tag: $('tag'), back: $('back'),
   known: $('sKnown'), learning: $('sLearning'), total: $('sTotal'), fill: $('barFill'), undo: $('btnUndo'),
@@ -21,7 +11,6 @@ let S = { v: 0, tick: 0, known: [], review: [] };
 let F = { level: [], pos: [], topic: [] };
 let cur = null, history = [], flipped = false, busy = false, pool = [];
 const knownSet = new Set(), reviewMap = new Map();
-const defCache = new Map();
 
 const levelOf = i => LEVELS.find(l => i < l.max) || LEVELS[3];
 const lvId = i => i < 1000 ? 1 : i < 3000 ? 2 : i < 6000 ? 3 : 4;
@@ -177,69 +166,6 @@ function flip() {
   if (flipped) showDef(words[cur.i]);
 }
 
-function prefetch(w) { if (!defCache.has(w)) defCache.set(w, fetchDef(w).then(d => { if (d) d.meanings.slice(0, 2).forEach(m => translate(m.def)); else defCache.delete(w); return d; })); return defCache.get(w); }
-async function fetchDef(w) {
-  try {
-    const r = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w));
-    if (r.ok) {
-      const d = (await r.json())[0];
-      const ph = d.phonetic || (d.phonetics.find(p => p.text) || {}).text || '';
-      return { ph, meanings: d.meanings.slice(0, 3).map(m => ({ pos: m.partOfSpeech, def: m.definitions[0].definition, ex: (m.definitions.find(x => x.example) || {}).example })) };
-    }
-  } catch {}
-  return fetchWiktionary(w); // Free Dictionary에 없는 단어(your 등)는 Wiktionary로 대체
-}
-async function fetchWiktionary(w) {
-  try {
-    const r = await fetch('https://en.wiktionary.org/api/rest_v1/page/definition/' + encodeURIComponent(w));
-    if (!r.ok) return null;
-    const strip = h => (new DOMParser().parseFromString(h, 'text/html').body.textContent || '').trim();
-    const meanings = [];
-    for (const e of (await r.json()).en || []) {
-      const x = e.definitions.map(d => ({ def: strip(d.definition), ex: d.examples && d.examples[0] ? strip(d.examples[0]) : '' })).find(d => d.def);
-      if (x) meanings.push({ pos: e.partOfSpeech.toLowerCase(), def: x.def, ex: x.ex });
-      if (meanings.length >= 3) break;
-    }
-    return meanings.length ? { ph: '', meanings } : null;
-  } catch { return null; }
-}
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-// 영영 뜻 한글 번역 (브라우저에서 번역, 결과는 localStorage에 캐시)
-const TKEY = 'swipe-words-tr-v1';
-let trCache = {}; try { trCache = JSON.parse(localStorage.getItem(TKEY)) || {}; } catch {}
-const trPending = new Map();
-function translate(text) {
-  if (trCache[text]) return Promise.resolve(trCache[text]);
-  if (trPending.has(text)) return trPending.get(text);
-  const p = (async () => {
-    let out = null;
-    try {
-      const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t&q=' + encodeURIComponent(text));
-      if (r.ok) out = (await r.json())[0].map(s => s[0]).join('');
-    } catch {}
-    if (!out) try {
-      const r = await fetch('https://api.mymemory.translated.net/get?langpair=en|ko&q=' + encodeURIComponent(text));
-      const t = (await r.json()).responseData.translatedText;
-      if (t && !/MYMEMORY|QUERY LENGTH/i.test(t)) out = t;
-    } catch {}
-    if (out) {
-      trCache[text] = out;
-      const keys = Object.keys(trCache); if (keys.length > 1500) delete trCache[keys[0]];
-      try { localStorage.setItem(TKEY, JSON.stringify(trCache)); } catch {}
-    }
-    trPending.delete(text);
-    return out;
-  })();
-  trPending.set(text, p); return p;
-}
-
-const POSKO = { noun: '명사', verb: '동사', adjective: '형용사', adverb: '부사', preposition: '전치사', pronoun: '대명사', conjunction: '접속사', determiner: '한정어', interjection: '감탄사', article: '관사', numeral: '수사', number: '수사', contraction: '축약형', particle: '불변화사', phrase: '구', prefix: '접두사', suffix: '접미사' };
-const exCache = new Map();
-function getExamples(w) {
-  if (!exCache.has(w)) exCache.set(w, fetch('/api/examples?w=' + encodeURIComponent(w)).then(r => r.json()).then(d => { if (!d.examples || !d.examples.length) exCache.delete(w); return d.examples || []; }).catch(() => { exCache.delete(w); return []; }));
-  return exCache.get(w);
-}
 async function showDef(w) {
   const i = cur.i, ko = meta[i].ko;
   const link = `<a href="https://en.dict.naver.com/#/search?query=${encodeURIComponent(w)}" target="_blank" rel="noopener">네이버 사전에서 더 보기 ↗</a>`;
@@ -320,7 +246,7 @@ addEventListener('keydown', e => {
 });
 
 (async () => {
-  try { D = await (await fetch('data.json')).json(); } catch { $('word').textContent = '불러오기 실패'; $('tag').textContent = '새로고침해 주세요'; return; }
+  try { D = await (await fetch('data/data.json')).json(); } catch { $('word').textContent = '불러오기 실패'; $('tag').textContent = '새로고침해 주세요'; return; }
   words = D.w.map(x => x[0]);
   meta = D.w.map(x => ({ ko: x[1] ? x[1].split('|') : [], pos: x[2] ? x[2].split(',') : [], topics: x[3], skip: !!x[4] }));
   meta.forEach((m, i) => { // '한정사'는 어려우니 관사·소유격·지시어로 세분화
@@ -329,5 +255,4 @@ addEventListener('keydown', e => {
     m.pos = m.pos.map(p => p === 'd' ? k : p);
   });
   load(); rebuildPool(); render();
-})();
 })();
