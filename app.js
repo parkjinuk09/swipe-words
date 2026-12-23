@@ -94,6 +94,7 @@ const topicLabel = t => TOPIC_KO[D.t[t]] || D.t[t];
 
 function answer(known) {
   if (!cur || busy) return;
+  if (!known && !flipped) return flip(); // 모르면 먼저 뜻을 보여주고, 한 번 더 누르면 넘어가요
   busy = true;
   history.push(JSON.stringify(S)); if (history.length > 30) history.shift();
   const idx = S.review.findIndex(r => r.i === cur.i);
@@ -148,7 +149,10 @@ el.card.addEventListener('pointermove', e => {
 const end = () => {
   if (!drag) return; drag = false; el.card.classList.remove('dragging');
   if (!moved) { el.card.style.transform = ''; flip(); return; }
-  if (Math.abs(dx) > 100) return answer(dx < 0);
+  if (Math.abs(dx) > 100) {
+    if (dx > 0 && !flipped) { el.card.classList.add('anim'); el.card.style.transform = ''; stamps(0, 0); return flip(); }
+    return answer(dx < 0);
+  }
   el.card.classList.add('anim'); el.card.style.transform = ''; stamps(0, 0);
 };
 el.card.addEventListener('pointerup', end);
