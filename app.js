@@ -1,6 +1,7 @@
 (() => {
 const KEY = 'swipe-words-v1', FKEY = 'swipe-words-filter-v1';
-const GAPS = [5, 12, 30];
+const GAPS = [5, 12, 30];        // 틀린 단어: 틀린 횟수별 재등장 간격(카드 수)
+const KGAPS = [30, 120, 400];     // 맞힌 단어: 1·2·3단계 후 재확인 간격, 4번째 맞히면 완전 암기
 const POS = { n: '명사', v: '동사', a: '형용사', r: '부사', p: '전치사', pr: '대명사', c: '접속사', d: '한정사', i: '감탄사', nu: '수사' };
 const LEVELS = [
   { id: 1, name: '입문', desc: '1–1000', max: 1000 },
@@ -15,7 +16,7 @@ const el = { card: $('card'), word: $('word'), rank: $('rank'), lv: $('lv'), pos
   done: $('done'), stack: $('stack'), chips: $('activeChips'), badge: $('fBadge'), sheet: $('sheet') };
 
 let D = null, words = [], meta = [];
-let S = { tick: 0, known: [], review: [] };
+let S = { v: 0, tick: 0, known: [], review: [] };
 let F = { level: [], pos: [], topic: [] };
 let cur = null, history = [], flipped = false, busy = false, pool = [];
 const knownSet = new Set(), reviewMap = new Map();
@@ -24,7 +25,13 @@ const defCache = new Map();
 const levelOf = i => LEVELS.find(l => i < l.max) || LEVELS[3];
 const lvId = i => i < 1000 ? 1 : i < 3000 ? 2 : i < 6000 ? 3 : 4;
 function sync() { knownSet.clear(); reviewMap.clear(); S.known.forEach(i => knownSet.add(i)); S.review.forEach(r => reviewMap.set(r.i, r)); }
-const load = () => { try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); Object.assign(F, JSON.parse(localStorage.getItem(FKEY)) || {}); } catch {} sync(); };
+const load = () => { try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); Object.assign(F, JSON.parse(localStorage.getItem(FKEY)) || {}); } catch {} migrate(); sync(); };
+function migrate() { // v1: '알아요'는 영구 삭제였음 → 잊을 수 있으니 재확인 대상으로 전환
+  if (S.v === 2) return;
+  S.review.forEach(r => r.lv = 0);
+  S.known.forEach((i, n) => S.review.push({ i, lv: 1, miss: 0, due: S.tick + KGAPS[0] + (n % 60) }));
+  S.known = []; S.v = 2; save();
+}
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const saveF = () => localStorage.setItem(FKEY, JSON.stringify(F));
 
@@ -38,17 +45,18 @@ function rebuildPool() { pool = []; for (let i = 0; i < words.length; i++) if (m
 function pick() {
   let due = null;
   for (const r of S.review) if (r.due <= S.tick && match(r.i) && (!due || r.due < due.due)) due = r;
-  if (due) return { i: due.i, miss: due.miss };
+  if (due) return { i: due.i, miss: due.miss, lv: due.lv };
   for (const i of pool) if (!knownSet.has(i) && !reviewMap.has(i)) return { i, miss: 0 };
   let early = null;
   for (const r of S.review) if (match(r.i) && (!early || r.due < early.due)) early = r;
-  return early ? { i: early.i, miss: early.miss } : null;
+  return early ? { i: early.i, miss: early.miss, lv: early.lv } : null;
 }
 
 function render() {
   cur = pick();
   const total = pool.length;
-  const k = pool.filter(i => knownSet.has(i)).length, l = pool.filter(i => reviewMap.has(i)).length;
+  let k = 0, l = 0;
+  for (const i of pool) { if (knownSet.has(i)) k++; else { const r = reviewMap.get(i); if (r) r.lv ? k++ : l++; } }
   el.known.textContent = k; el.learning.textContent = l; el.total.textContent = total;
   el.fill.style.width = (total ? k / total * 100 : 0) + '%';
   el.undo.disabled = !history.length;
@@ -65,7 +73,8 @@ function render() {
   el.rank.textContent = `#${i + 1}`;
   el.lv.textContent = `Lv.${lv.id} ${lv.name}`; el.lv.className = 'lv l' + lv.id;
   el.pos.innerHTML = m.pos.map(p => `<span>${POS[p]}</span>`).join('');
-  el.tag.textContent = cur.miss ? `복습 · ${cur.miss}회 틀림` : '';
+  el.tag.className = 'tag' + (cur.lv ? ' re' : '');
+  el.tag.textContent = cur.lv ? '다시 확인 · 알았던 단어' : cur.miss ? `복습 · ${cur.miss}회 틀림` : '';
   flipped = false; el.card.classList.remove('flipped');
   el.back.innerHTML = ''; el.back.scrollTop = 0;
   prefetch(words[i]);
@@ -89,8 +98,14 @@ function answer(known) {
   const idx = S.review.findIndex(r => r.i === cur.i);
   const prev = idx >= 0 ? S.review.splice(idx, 1)[0] : null;
   S.tick++;
-  if (known) S.known.push(cur.i);
-  else { const miss = (prev ? prev.miss : 0) + 1; S.review.push({ i: cur.i, miss, due: S.tick + GAPS[Math.min(miss - 1, GAPS.length - 1)] }); }
+  if (known) {
+    const lv = (prev ? prev.lv : 0) + 1;
+    if (lv > KGAPS.length) S.known.push(cur.i); // 여러 번 연속으로 맞히면 완전 암기
+    else S.review.push({ i: cur.i, lv, miss: prev ? prev.miss : 0, due: S.tick + KGAPS[lv - 1] });
+  } else {
+    const miss = (prev ? prev.miss : 0) + 1; // 틀리면 처음 단계로 되돌아감
+    S.review.push({ i: cur.i, lv: 0, miss, due: S.tick + GAPS[Math.min(miss - 1, GAPS.length - 1)] });
+  }
   save(); sync();
   const dir = known ? -1 : 1;
   el.card.classList.add('anim');

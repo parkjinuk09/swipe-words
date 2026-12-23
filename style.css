@@ -43,6 +43,7 @@ main{flex:1;position:relative;display:flex;align-items:center;justify-content:ce
 .pos{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap;justify-content:center}
 .pos span{font-size:12px;color:var(--ac);border:1px solid #3a4280;border-radius:99px;padding:3px 10px}
 .tag{margin-top:12px;font-size:12px;padding:4px 10px;border-radius:99px;background:#3a1f28;color:var(--no)}
+.tag.re{background:#1f2a3a;color:#7dd3fc}
 .tag:empty{display:none}
 .tap{position:absolute;bottom:22px;font-size:12px;color:var(--mut)}
 .back h3{margin:0;font-size:24px}
