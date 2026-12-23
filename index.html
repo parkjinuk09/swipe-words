@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swipe Words · 영단어 스와이프 암기</title>
+<meta name="description" content="Google 10000 words를 스와이프로 암기하세요. 아는 단어는 왼쪽, 모르는 단어는 오른쪽.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="stats">
+    <span><b id="sKnown">0</b> 암기</span>
+    <span><b id="sLearning">0</b> 복습 중</span>
+    <span class="muted"><b id="sLeft">0</b> 남음</span>
+  </div>
+  <div class="bar"><i id="barFill"></i></div>
+</header>
+
+<main>
+  <div class="hint left"><span>←</span>알아요</div>
+  <div class="hint right">몰라요<span>→</span></div>
+  <div class="stack" id="stack">
+    <div class="card ghost g2"></div>
+    <div class="card ghost g1"></div>
+    <div class="card top" id="card" tabindex="0" aria-live="polite">
+      <div class="stamp known">알아요</div>
+      <div class="stamp unknown">몰라요</div>
+      <div class="face">
+        <div class="rank" id="rank"></div>
+        <div class="word" id="word"></div>
+        <div class="tag" id="tag"></div>
+        <div class="tap">탭해서 뜻 보기</div>
+      </div>
+      <div class="back" id="back"></div>
+    </div>
+  </div>
+  <div class="done" id="done" hidden>
+    <h2>🎉 모든 단어를 끝냈어요</h2>
+    <p>10,000개 단어를 모두 암기했습니다.</p>
+    <button id="reset">처음부터 다시</button>
+  </div>
+</main>
+
+<footer>
+  <button class="act no" id="btnKnown" aria-label="알아요 (←)">←</button>
+  <button class="act small" id="btnUndo" aria-label="되돌리기 (Z)" disabled>↺</button>
+  <button class="act small" id="btnSpeak" aria-label="발음 듣기 (S)">🔊</button>
+  <button class="act yes" id="btnUnknown" aria-label="몰라요 (→)">→</button>
+</footer>
+<p class="keys">← 알아요 · → 몰라요 · Space 뜻 · Z 되돌리기</p>
+<script src="app.js"></script>
+</body>
+</html>
