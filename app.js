@@ -165,7 +165,11 @@ const end = () => {
   el.card.classList.add('anim'); el.card.style.transform = ''; stamps(0, 0);
 };
 el.card.addEventListener('pointerup', end);
-el.card.addEventListener('pointercancel', end);
+const cancel = () => { // 스크롤 등으로 제스처가 취소되면 답변 없이 제자리로
+  if (!drag) return; drag = false; el.card.classList.remove('dragging');
+  el.card.classList.add('anim'); el.card.style.transform = ''; stamps(0, 0);
+};
+el.card.addEventListener('pointercancel', cancel);
 
 function flip() {
   if (!cur || busy) return;
