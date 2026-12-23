@@ -45,7 +45,7 @@ function safeSet(k, v) { try { localStorage.setItem(k, v); } catch { if (!warned
 const save = () => safeSet(KEY, JSON.stringify(S));
 const saveF = () => safeSet(FKEY, JSON.stringify(F));
 
-const match = (i, f = F) => (!f.level.length || f.level.includes(lvId(i))) &&
+const match = (i, f = F) => !meta[i].skip && (!f.level.length || f.level.includes(lvId(i))) &&
   (!f.pos.length || meta[i].pos.some(p => f.pos.includes(p))) &&
   (!f.topic.length || meta[i].topics.some(t => f.topic.includes(t)));
 const hasFilter = () => F.level.length + F.pos.length + F.topic.length > 0;
@@ -322,7 +322,7 @@ addEventListener('keydown', e => {
 (async () => {
   try { D = await (await fetch('data.json')).json(); } catch { $('word').textContent = '불러오기 실패'; $('tag').textContent = '새로고침해 주세요'; return; }
   words = D.w.map(x => x[0]);
-  meta = D.w.map(x => ({ ko: x[1] ? x[1].split('|') : [], pos: x[2] ? x[2].split(',') : [], topics: x[3] }));
+  meta = D.w.map(x => ({ ko: x[1] ? x[1].split('|') : [], pos: x[2] ? x[2].split(',') : [], topics: x[3], skip: !!x[4] }));
   meta.forEach((m, i) => { // '한정사'는 어려우니 관사·소유격·지시어로 세분화
     if (!m.pos.includes('d')) return;
     const w = words[i], k = DET[w] || 'd';
