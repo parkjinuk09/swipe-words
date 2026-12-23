@@ -1,6 +1,6 @@
 (() => {
 const KEY = 'swipe-words-v1', FKEY = 'swipe-words-filter-v1';
-const GAPS = [5, 12, 30];        // 틀린 단어: 틀린 횟수별 재등장 간격(카드 수)
+const GAPS = [5, 12, 30];        // 모르는 단어: 모른다고 한 횟수별 재등장 간격(카드 수)
 const KGAPS = [30, 120, 400];     // 맞힌 단어: 1·2·3단계 후 재확인 간격, 4번째 맞히면 완전 암기
 const POS = { n: '명사', v: '동사', a: '형용사', r: '부사', p: '전치사', pr: '대명사', c: '접속사', d: '한정사', i: '감탄사', nu: '수사' };
 const LEVELS = [
@@ -74,7 +74,7 @@ function render() {
   el.lv.textContent = `Lv.${lv.id} ${lv.name}`; el.lv.className = 'lv l' + lv.id;
   el.pos.innerHTML = m.pos.map(p => `<span>${POS[p]}</span>`).join('');
   el.tag.className = 'tag' + (cur.lv ? ' re' : '');
-  el.tag.textContent = cur.lv ? '다시 확인 · 알았던 단어' : cur.miss ? `복습 · ${cur.miss}회 틀림` : '';
+  el.tag.textContent = cur.lv ? '다시 확인 · 알았던 단어' : cur.miss ? `복습 · ${cur.miss}회 모름` : '';
   flipped = false; el.card.classList.remove('flipped');
   el.back.innerHTML = ''; el.back.scrollTop = 0;
   prefetch(words[i]);
@@ -103,7 +103,7 @@ function answer(known) {
     if (lv > KGAPS.length) S.known.push(cur.i); // 여러 번 연속으로 맞히면 완전 암기
     else S.review.push({ i: cur.i, lv, miss: prev ? prev.miss : 0, due: S.tick + KGAPS[lv - 1] });
   } else {
-    const miss = (prev ? prev.miss : 0) + 1; // 틀리면 처음 단계로 되돌아감
+    const miss = (prev ? prev.miss : 0) + 1; // 모른다고 하면 처음 단계로 되돌아감
     S.review.push({ i: cur.i, lv: 0, miss, due: S.tick + GAPS[Math.min(miss - 1, GAPS.length - 1)] });
   }
   save(); sync();
